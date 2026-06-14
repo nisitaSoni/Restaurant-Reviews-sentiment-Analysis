@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Restaurant Sentiment Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ Restaurant Review Sentiment Analyzer</h1>
+        <p class="subtitle">Upload a CSV file to analyze customer sentiment instantly</p>
+
+        <div class="upload-box">
+            <form action="/" method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" accept=".csv" required>
+                <br>
+                <button type="submit">🔍 Analyze Reviews</button>
+            </form>
+        </div>
+
+        {% if counts %}
+        <div class="stats-row">
+            <div class="stat-card total">
+                <div class="stat-number">{{ total }}</div>
+                <div class="stat-label">Total Reviews</div>
+            </div>
+            <div class="stat-card pos">
+                <div class="stat-number">{{ counts.get('Positive', 0) }}</div>
+                <div class="stat-label">😊 Positive</div>
+            </div>
+            <div class="stat-card neu">
+                <div class="stat-number">{{ counts.get('Neutral', 0) }}</div>
+                <div class="stat-label">😐 Neutral</div>
+            </div>
+            <div class="stat-card neg">
+                <div class="stat-number">{{ counts.get('Negative', 0) }}</div>
+                <div class="stat-label">😞 Negative</div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if chart %}
+        <div class="chart-section">
+            <h2>📊 Sentiment Overview</h2>
+            <img src="data:image/png;base64,{{ chart }}" alt="Sentiment Chart">
+        </div>
+        {% endif %}
+
+        {% if wordcloud %}
+        <div class="chart-section">
+            <h2>☁️ Word Cloud — Most Common Words</h2>
+            <img src="data:image/png;base64,{{ wordcloud }}" alt="Word Cloud">
+        </div>
+        {% endif %}
+
+        {% if results %}
+        <div class="table-section">
+            <h2>📋 Review Results <span class="badge">Top 100</span></h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Review</th>
+                        <th>Sentiment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td>{{ row.reviews_list }}</td>
+                        <td><span class="{{ row.sentiment.lower() }}">
+                            {% if row.sentiment == 'Positive' %}😊{% elif row.sentiment == 'Negative' %}😞{% else %}😐{% endif %}
+                            {{ row.sentiment }}
+                        </span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+     
